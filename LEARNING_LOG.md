@@ -35,3 +35,20 @@
 
 * **30-Second Interview Explanation:**
   "When containerizing Laravel with Nginx and PHP-FPM, CLI migrations succeeded as root while web requests failed with a 500 error because PHP-FPM runs as `www-data`. Instead of opening everything with `chmod 777`, I applied the Principle of Least Privilege by assigning `www-data` group ownership with `775` permissions strictly to `storage/` and `bootstrap/cache/`."
+
+### Log Entry #3: Relational Schema Design, Exact Money Types & Denormalization
+
+* **What I Built / Fixed:**
+  Designed and migrated the core e-commerce PostgreSQL schema (`categories`, `products`, `orders`, `order_items`, and `users.role`).
+
+* **The Problem / Challenge:**
+  Storing prices as floats causes rounding drift, deleting referenced records can corrupt order history, and reading current product prices for old orders breaks historical invoices when prices change.
+
+* **The Solution:**
+  Used `DECIMAL(10,2)` (`numeric(10,2)`) for exact money calculations, enforced `ON DELETE RESTRICT` on products/categories and `ON DELETE CASCADE` on order items, and stored a `unit_price` snapshot on `order_items`.
+
+* **Official Engineering Terminology:**
+  Third Normal Form (3NF), Intentional Denormalization, Referential Integrity (`RESTRICT` vs `CASCADE`), Self-Referencing Foreign Key, Idempotency Key.
+
+* **30-Second Interview Explanation:**
+  "When designing the e-commerce schema in PostgreSQL, I used `DECIMAL(10,2)` instead of floats to avoid binary rounding errors, protected historical data with `ON DELETE RESTRICT`, and intentionally broke 3NF by storing a `unit_price` snapshot on `order_items` so future price updates never alter past invoices."
