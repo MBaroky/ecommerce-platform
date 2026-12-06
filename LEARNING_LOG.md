@@ -18,3 +18,20 @@
 
 * **30-Second Interview Explanation:**
   "Instead of installing PHP locally, I built a custom PHP-FPM Docker image. I chained package installation and cache cleanup into one `RUN` instruction to minimize image layers, and used a multi-stage `COPY --from=composer:2` to pull in Composer cleanly without bloating the container."
+
+### Log Entry #2: Docker Networking, Reverse Proxy & Linux File Permissions
+
+* **What I Built / Fixed:**
+  Wired Nginx, PHP-FPM, and PostgreSQL on a private Docker network, connected Laravel to PostgreSQL, and fixed an HTTP 500 error caused by container file permissions.
+
+* **The Problem / Challenge:**
+  `php artisan migrate` worked (running as `root` via `docker compose exec`), but hitting `localhost:8000` returned `500 Internal Server Error` because PHP-FPM runs web requests as `www-data` and couldn't write to `storage/` or `bootstrap/cache/`.
+
+* **The Solution:**
+  Used Docker's internal DNS (`DB_HOST=db` and `fastcgi_pass app:9000`) to connect containers without hardcoded IPs, and granted `www-data` group write access (`chown -R $USER:www-data` and `chmod -R 775`) instead of using insecure `chmod 777`.
+
+* **Official Engineering Terminology:**
+  Reverse Proxy, Front Controller Pattern, Container Service Discovery (Docker DNS), Principle of Least Privilege (POSIX Permissions).
+
+* **30-Second Interview Explanation:**
+  "When containerizing Laravel with Nginx and PHP-FPM, CLI migrations succeeded as root while web requests failed with a 500 error because PHP-FPM runs as `www-data`. Instead of opening everything with `chmod 777`, I applied the Principle of Least Privilege by assigning `www-data` group ownership with `775` permissions strictly to `storage/` and `bootstrap/cache/`."
