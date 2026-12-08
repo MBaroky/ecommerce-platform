@@ -19,3 +19,9 @@ ifdef c
 else
 	docker compose exec db psql -U postgres -d ecommerce
 endif
+
+lint:
+	docker compose exec app sh -c "find app config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l"
+
+style:
+	docker compose exec app ./vendor/bin/pint --test

@@ -52,3 +52,20 @@
 
 * **30-Second Interview Explanation:**
   "When designing the e-commerce schema in PostgreSQL, I used `DECIMAL(10,2)` instead of floats to avoid binary rounding errors, protected historical data with `ON DELETE RESTRICT`, and intentionally broke 3NF by storing a `unit_price` snapshot on `order_items` so future price updates never alter past invoices."
+
+### Log Entry #4: Eloquent ORM, Mass Assignment & Batch Insertion
+
+* **What I Built / Fixed:**
+  Created Eloquent models (`Category`, `Product`, `Order`, `OrderItem`, and updated `User`) with typed relationships and casts, plus Factories and a DatabaseSeeder populating 5,000 products.
+
+* **The Problem / Challenge:**
+  Calling `create()` 5,000 times inside a seeder fires 5,000 separate SQL `INSERT` queries, which slows down database setup. Without explicit whitelists and casts, user input could overwrite restricted columns (like `role`) and PostgreSQL values return as raw types.
+
+* **The Solution:**
+  Used `make()` to build 500 records in PHP memory and `Product::insert()` to write them in chunks (10 SQL queries instead of 5,000). Added `$fillable` whitelists and `casts()` on every model, and verified the `Category` ↔ `Product` relation in Tinker.
+
+* **Official Engineering Terminology:**
+  Active Record Pattern (ORM), Mass Assignment Protection, Batch Insertion (Bulk Insert), Type Casting, Factory Pattern.
+
+* **30-Second Interview Explanation:**
+  "When seeding 5,000 products for SQL benchmarking, calling Eloquent's `create()` in a loop would have executed 5,000 separate `INSERT` statements. Instead, I used the Factory pattern with `make()` in memory and chunked `insert()` calls to cut it down to 10 bulk queries, while enforcing Mass Assignment protection with `$fillable` and strict type casting on all models."
