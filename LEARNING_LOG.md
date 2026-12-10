@@ -69,3 +69,20 @@
 
 * **30-Second Interview Explanation:**
   "When seeding 5,000 products for SQL benchmarking, calling Eloquent's `create()` in a loop would have executed 5,000 separate `INSERT` statements. Instead, I used the Factory pattern with `make()` in memory and chunked `insert()` calls to cut it down to 10 bulk queries, while enforcing Mass Assignment protection with `$fillable` and strict type casting on all models."
+
+### Log Entry #5: Stateless Token Authentication with Laravel Sanctum
+
+* **What I Built / Fixed:**
+  Installed Laravel Sanctum (`install:api`), enabled `routes/api.php`, added `HasApiTokens` to `User`, and implemented `POST /api/register`, `POST /api/login`, and `POST /api/logout`.
+
+* **The Problem / Challenge:**
+  APIs need stateless authentication without relying on browser session cookies, while preventing privilege escalation during signup and ensuring logout immediately invalidates the active token.
+
+* **The Solution:**
+  Hardcoded `'role' => 'customer'` on registration, verified credentials with `Hash::check()` (returning `401 Unauthorized` on mismatch and `422 Unprocessable Content` on validation errors), issued Bearer tokens via `createToken()`, and revoked only the active session on logout using `$request->user()->currentAccessToken()->delete()`.
+
+* **Official Engineering Terminology:**
+  Stateless Authentication, Bearer Token, Password Hashing (`bcrypt`/`Argon2`), Token Revocation, HTTP Status Semantics (`201`, `401`, `422`).
+
+* **30-Second Interview Explanation:**
+  "I implemented stateless API authentication using Laravel Sanctum. Registration enforces validation and hardcodes the `customer` role to prevent privilege escalation, login verifies hashed passwords with `Hash::check()` before issuing a Bearer token, and logout revokes only the current token via `currentAccessToken()->delete()` so other devices stay signed in."
